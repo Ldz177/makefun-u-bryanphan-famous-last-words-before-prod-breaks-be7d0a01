@@ -14,7 +14,22 @@ import os
 ENTRY = "I read all 47 files this change touches. It took 12 seconds. Ship it."
 
 
+def validate_entry(entry: str) -> None:
+    """Fail loudly instead of writing an invalid entry.
+
+    The entry must be a single line of 1-140 characters, UTF-8 encodable.
+    """
+    if not isinstance(entry, str):
+        raise TypeError("ENTRY must be a str")
+    if "\n" in entry or "\r" in entry:
+        raise ValueError("ENTRY must be a single line")
+    if not 1 <= len(entry) <= 140:
+        raise ValueError(f"ENTRY must be 1-140 characters, got {len(entry)}")
+    entry.encode("utf-8")
+
+
 def main() -> None:
+    validate_entry(ENTRY)
     out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output"
     os.makedirs(out_dir, exist_ok=True)
     path = os.path.join(out_dir, "entry.txt")
